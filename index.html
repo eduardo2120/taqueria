@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌮 Taquería El Sabroso - Sistema POS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            user-select: none;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 100px);
+            min-height: 600px;
+        }
+
+        .left-panel {
+            width: 45%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .right-panel {
+            width: 55%;
+            background: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .panel-header {
+            background: #2c3e50;
+            color: white;
+            padding: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .mesa-selector {
+            padding: 15px;
+            background: #ecf0f1;
+            border-bottom: 2px solid #bdc3c7;
+        }
+
+        .mesa-input {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mesa-input label {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .mesa-input input {
+            padding: 10px;
+            font-size: 1.1em;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            width: 80px;
+            text-align: center;
+        }
+
+        .mesa-input button {
+            padding: 10px 20px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mesa-input button:hover {
+            background: #2ecc71;
+            transform: translateY(-2px);
+        }
+
+        .menu-grid {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .categoria {
+            margin-bottom: 20px;
+        }
+
+        .categoria h3 {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+        }
+
+        .item-btn {
+            background: white;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .item-btn:hover {
+            background: #3498db;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .item-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            color: #27ae60;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .item-btn:hover .item-price {
+            color: white;
+        }
+
+        .orden-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .mesa-info {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .mesa-info h2 {
+            font-size: 1.4em;
+            margin-bottom: 5px;
+        }
+
+        .orden-item {
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #e74c3c;
+        }
+
+        .orden-item-info {
+            flex: 1;
+        }
+
+        .orden-item-name {
+            font-weight: bold;
+            font-size: 1em;
+            margin-bottom: 3px;
+        }
+
+        .orden-item-details {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .cantidad-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cantidad-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: #e74c3c;
+            color: white;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .cantidad-btn:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        .cantidad-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            min-width: 35px;
+            text-align: center;
+        }
+
+        .total-section {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .total-final {
+            border-top: 2px solid #34495e;
+            padding-top: 12px;
+            margin-top: 12px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-primary {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2ecc71;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .mesas-activas {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            max-width: 200px;
+            z-index: 100;
+        }
+
+        .mesas-activas h4 {
+            margin-bottom: 8px;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 1em;
+        }
+
+        .mesa-activa-item {
+            background: #ecf0f1;
+            padding: 6px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .mesa-activa-item:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .empty-orden {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        .notificacion {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #27ae60;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .notificacion.show {
+            opacity: 1;
+        }
+
+        .notificacion.error {
+            background: #e74c3c;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+            
+            .left-panel {
+                height: 60vh;
+            }
+            
+            .right-panel {
+                height: 40vh;
+            }
+
+            .mesas-activas {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 10px;
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🌮 Taquería El Sabroso</h1>
+        <p>Sistema POS Profesional</p>
+    </div>
+
+    <div class="main-container">
+        <div class="left-panel">
+            <div class="panel-header">📋 MENÚ</div>
+            
+            <div class="mesa-selector">
+                <div class="mesa-input">
+                    <label>Mesa:</label>
+                    <input type="number" id="mesaInput" min="1" max="50" placeholder="##">
+                    <button onclick="seleccionarMesa()">Seleccionar</button>
+                </div>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <!-- El menú se carga aquí -->
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="panel-header">🧾 ORDEN ACTUAL</div>
+            
+            <div class="mesas-activas" id="mesasActivas">
+                <h4>🏪 Mesas Activas</h4>
+                <div id="listaMesasActivas">
+                    <p style="text-align: center; color: #7f8c8d; font-size: 0.8em;">Sin mesas</p>
+                </div>
+            </div>
+            
+            <div class="orden-panel" id="ordenPanel">
+                <div class="empty-orden">
+                    <p>👆 Selecciona una mesa para comenzar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notificacion" id="notificacion"></div>
+
+    <script>
+        class TaqueriaApp {
+            constructor() {
+                this.menu = {
+                    "🌮 Tacos": {
+                        "pastor": { nombre: "Pastor", precio: 15 },
+                        "bistec": { nombre: "Bistec", precio: 18 },
+                        "carnitas": { nombre: "Carnitas", precio: 16 },
+                        "pollo": { nombre: "Pollo", precio: 14 },
+                        "chorizo": { nombre: "Chorizo", precio: 17 },
+                        "suadero": { nombre: "Suadero", precio: 19 },
+                        "campechano": { nombre: "Campechano", precio: 20 }
+                    },
+                    "🥤 Bebidas": {
+                        "agua": { nombre: "Agua", precio: 12 },
+                        "refresco": { nombre: "Refresco", precio: 18 },
+                        "agua_fresca": { nombre: "Agua Fresca", precio: 15 },
+                        "cerveza": { nombre: "Cerveza", precio: 25 },
+                        "jugo": { nombre: "Jugo", precio: 20 }
+                    },
+                    "🥑 Extras": {
+                        "guacamole": { nombre: "Guacamole", precio: 20 },
+                        "salsa_verde": { nombre: "Salsa Verde", precio: 8 },
+                        "salsa_roja": { nombre: "Salsa Roja", precio: 8 },
+                        "cebollitas": { nombre: "Cebollitas", precio: 10 },
+                        "queso": { nombre: "Queso", precio: 15 }
+                    },
+                    "🫓 Antojitos": {
+                        "quesadilla": { nombre: "Quesadilla", precio: 25 },
+                        "sope": { nombre: "Sope", precio: 18 },
+                        "huarache": { nombre: "Huarache", precio: 35 },
+                        "torta": { nombre: "Torta", precio: 40 }
+                    }
+                };
+
+                this.ordenes = this.cargarOrdenes();
+                this.mesaActual = null;
+                this.numeroOrden = parseInt(localStorage.getItem('numero_orden_taqueria') || '1');
+
+                this.inicializar();
+            }
+
+            cargarOrdenes() {
+                try {
+                    const data = localStorage.getItem('ordenes_taqueria');
+                    return data ? JSON.parse(data) : {};
+                } catch (e) {
+                    console.error('Error cargando órdenes:', e);
+                    return {};
+                }
+            }
+
+            inicializar() {
+                this.cargarMenu();
+                this.actualizarMesasActivas();
+                
+                // Auto-focus en input
+                setTimeout(() => {
+                    document.getElementById('mesaInput').focus();
+                }, 100);
+            }
+
+            cargarMenu() {
+                const menuGrid = document.getElementById('menuGrid');
+                menuGrid.innerHTML = '';
+
+                Object.entries(this.menu).forEach(([categoria, items]) => {
+                    const categoriaDiv = document.createElement('div');
+                    categoriaDiv.className = 'categoria';
+
+                    const titulo = document.createElement('h3');
+                    titulo.textContent = categoria;
+                    categoriaDiv.appendChild(titulo);
+
+                    const itemsGrid = document.createElement('div');
+                    itemsGrid.className = 'items-grid';
+
+                    Object.entries(items).forEach(([key, item]) => {
+                        const itemBtn = document.createElement('div');
+                        itemBtn.className = 'item-btn';
+                        itemBtn.onclick = () => this.agregarItem(key, item);
+
+                        itemBtn.innerHTML = `
+                            <div class="item-name">${item.nombre}</div>
+                            <div class="item-price">$${item.precio}</div>
+                        `;
+
+                        itemsGrid.appendChild(itemBtn);
+                    });
+
+                    categoriaDiv.appendChild(itemsGrid);
+                    menuGrid.appendChild(categoriaDiv);
+                });
+            }
+
+            seleccionarMesa(numero) {
+                const mesaInput = document.getElementById('mesaInput');
+                const mesa = numero || parseInt(mesaInput.value);
+
+                if (!mesa || mesa < 1 || mesa > 50) {
+                    this.mostrarNotificacion('❌ Número de mesa inválido', 'error');
+                    return;
+                }
+
+                this.mesaActual = mesa;
+
+                if (!this.ordenes[mesa]) {
+                    this.ordenes[mesa] = {
+                        items: {},
+                        numeroOrden: this.numeroOrden++,
+                        horaInicio: new Date().toISOString()
+                    };
+                    this.guardarDatos();
+                }
+
+                this.actualizarOrden();
+                this.mostrarNotificacion(`✅ Mesa ${mesa} seleccionada`);
+
+                // Limpiar input
+                mesaInput.value = '';
+                mesaInput.focus();
+            }
+
+            agregarItem(key, item) {
+                if (!this.mesaActual) {
+                    this.mostrarNotificacion('❌ Selecciona una mesa primero', 'error');
+                    return;
+                }
+
+                const orden = this.ordenes[this.mesaActual];
+
+                if (orden.items[key]) {
+                    orden.items[key].cantidad++;
+                } else {
+                    orden.items[key] = {
+                        nombre: item.nombre,
+                        precio: item.precio,
+                        cantidad: 1
+                    };
+                }
+
+                this.actualizarOrden();
+                this.actualizarMesasActivas();
+                this.guardarDatos();
+                this.mostrarNotificacion(`✅ ${item.nombre} agregado`);
+            }
+
+            cambiarCantidad(key, delta) {
+                if (!this.mesaActual) return;
+                
+                const orden = this.ordenes[this.mesaActual];
+                const item = orden.items[key];
+
+                item.cantidad += delta;
+
+                if (item.cantidad <= 0) {
+                    delete orden.items[key];
+                    this.mostrarNotificacion('❌ Item eliminado');
+                } else {
+                    orden.items[key] = item;
+                }
+
+                this.actualizarOrden();
+                this.actualizarMesasActivas();
+                this.guardarDatos();
+            }
+
+            actualizarOrden() {
+                const ordenPanel = document.getElementById('ordenPanel');
+
+                if (!this.mesaActual || !this.ordenes[this.mesaActual] || Object.keys(this.ordenes[this.mesaActual].items).length === 0) {
+                    ordenPanel.innerHTML = `
+                        <div class="empty-orden">
+                            <p>${this.mesaActual ? '🍽️ Orden vacía' : '👆 Selecciona una mesa para comenzar'}</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const orden = this.ordenes[this.mesaActual];
+                const horaInicio = new Date(orden.horaInicio).toLocaleTimeString('es-MX', { 
+                    hour: '2-digit', 
+                    minute: '2-digit' 
+                });
+
+                let html = `
+                    <div class="mesa-info">
+                        <h2>Mesa ${this.mesaActual}</h2>
+                        <p>Orden #${orden.numeroOrden} - ${horaInicio}</p>
+                    </div>
+                `;
+
+                let subtotal = 0;
+
+                Object.entries(orden.items).forEach(([key, item]) => {
+                    const itemTotal = item.precio * item.cantidad;
+                    subtotal += itemTotal;
+
+                    html += `
+                        <div class="orden-item">
+                            <div class="orden-item-info">
+                                <div class="orden-item-name">${item.nombre}</div>
+                                <div class="orden-item-details">$${item.precio} c/u = $${itemTotal}</div>
+                            </div>
+                            <div class="cantidad-controls">
+                                <button class="cantidad-btn" onclick="app.cambiarCantidad('${key}', -1)">-</button>
+                                <div class="cantidad-display">${item.cantidad}</div>
+                                <button class="cantidad-btn" onclick="app.cambiarCantidad('${key}', 1)">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                const propina10 = subtotal * 0.10;
+                const propina15 = subtotal * 0.15;
+                const propina20 = subtotal * 0.20;
+
+                html += `
+                    <div class="total-section">
+                        <div class="total-line">
+                            <span>Subtotal:</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="total-line" style="font-size: 0.9em; opacity: 0.8;">
+                            <span>Propina 10%:</span>
+                            <span>$${propina10.toFixed(2)}</span>
+                        </div>
+                        <div class="total-line" style="font-size: 0.9em; opacity: 0.8;">
+                            <span>Propina 15%:</span>
+                            <span>$${propina15.toFixed(2)}</span>
+                        </div>
+                        <div class="total-line" style="font-size: 0.9em; opacity: 0.8;">
+                            <span>Propina 20%:</span>
+                            <span>$${propina20.toFixed(2)}</span>
+                        </div>
+                        <div class="total-final">
+                            <span>TOTAL:</span>
+                            <span>$${subtotal.toFixed(2)}</span>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn-primary btn-success" onclick="app.imprimirCuenta()">
+                                💰 Imprimir
+                            </button>
+                            <button class="btn-primary btn-warning" onclick="app.guardarOrden()">
+                                💾 Guardar
+                            </button>
+                            <button class="btn-primary btn-danger" onclick="app.cerrarMesa()">
+                                ✅ Cerrar Mesa
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                ordenPanel.innerHTML = html;
+            }
+
+            actualizarMesasActivas() {
+                const listaMesas = document.getElementById('listaMesasActivas');
+                
+                const mesasConOrdenes = Object.keys(this.ordenes).filter(mesa => 
+                    Object.keys(this.ordenes[mesa].items).length > 0
+                );
+
+                if (mesasConOrdenes.length === 0) {
+                    listaMesas.innerHTML = '<p style="text-align: center; color: #7f8c8d; font-size: 0.8em;">Sin mesas</p>';
+                    return;
+                }
+
+                let html = '';
+                mesasConOrdenes.sort((a, b) => parseInt(a) - parseInt(b)).forEach(mesa => {
+                    const orden = this.ordenes[mesa];
+                    const totalItems = Object.values(orden.items).reduce((sum, item) => sum + item.cantidad, 0);
+                    const total = Object.values(orden.items).reduce((sum, item) => sum + (item.precio * item.cantidad), 0);
+
+                    html += `
+                        <div class="mesa-activa-item" onclick="app.seleccionarMesa(${mesa})">
+                            Mesa ${mesa} - ${totalItems} items<br>
+                            <small>$${total.toFixed(2)}</small>
+                        </div>
+                    `;
+                });
+
+                listaMesas.innerHTML = html;
+            }
+
+            imprimirCuenta() {
+                if (!this.mesaActual || !this.ordenes[this.mesaActual] || Object.keys(this.ordenes[this.mesaActual].items).length === 0) {
+                    this.mostrarNotificacion('❌ No hay items en la orden', 'error');
+                    return;
+                }
+
+                const orden = this.ordenes[this.mesaActual];
+                let contenido = `==========================================\n`;
+                contenido += `         🌮 TAQUERÍA EL SABROSO 🌮\n`;
+                contenido += `==========================================\n\n`;
+                contenido += `Mesa: ${this.mesaActual}\n`;
+                contenido += `Orden: #${orden.numeroOrden}\n`;
+                contenido += `Fecha: ${new Date().toLocaleDateString('es-MX')}\n`;
+                contenido += `Hora: ${new Date().toLocaleTimeString('es-MX')}\n\n`;
+                contenido += `==========================================\n\n`;
+
+                let subtotal = 0;
+                Object.values(orden.items).forEach(item => {
+                    const total = item.precio * item.cantidad;
+                    subtotal += total;
+                    contenido += `${item.cantidad} x ${item.nombre.padEnd(20)} $${total.toFixed(2)}\n`;
+                });
+
+                contenido += `\n==========================================\n\n`;
+                contenido += `SUBTOTAL:                      $${subtotal.toFixed(2)}\n\n`;
+                contenido += `Propina sugerida:\n`;
+                contenido += `  10%:                           $${(subtotal * 0.10).toFixed(2)}\n`;
+                contenido += `  15%:                           $${(subtotal * 0.15).toFixed(2)}\n`;
+                contenido += `  20%:                           $${(subtotal * 0.20).toFixed(2)}\n\n`;
+                contenido += `==========================================\n\n`;
+                contenido += `           ¡GRACIAS POR SU VISITA!\n\n`;
+                contenido += `==========================================`;
+
+                const ventana = window.open('', '_blank');
+                ventana.document.write(
+                    '<html>' +
+                        '<head><title>Cuenta Mesa ' + this.mesaActual + '</title></head>' +
+                        '<body style="font-family: monospace; white-space: pre-line; margin: 20px;">' +
+                            contenido.replace(/</g, '&lt;').replace(/>/g, '&gt;') +
+                            '<script>' +
+                                'setTimeout(function() { window.print(); }, 500);' +
+                            '<\/script>' +
+                        '</body>' +
+                    '</html>'
+                );
+                ventana.document.close();
+
+                this.mostrarNotificacion('🖨️ Cuenta enviada a imprimir');
+            }
+
+            guardarOrden() {
+                this.guardarDatos();
+                this.mostrarNotificacion('💾 Orden guardada correctamente');
+            }
+
+            cerrarMesa() {
+                if (!this.mesaActual || !this.ordenes[this.mesaActual] || Object.keys(this.ordenes[this.mesaActual].items).length === 0) {
+                    this.mostrarNotificacion('❌ No hay orden para cerrar', 'error');
+                    return;
+                }
+
+                if (confirm(`¿Cerrar mesa ${this.mesaActual}?`)) {
+                    // Guardar en historial
+                    const ventasHoy = JSON.parse(localStorage.getItem('ventas_taqueria_hoy') || '[]');
+                    const orden = this.ordenes[this.mesaActual];
+                    
+                    const venta = {
+                        mesa: this.mesaActual,
+                        numeroOrden: orden.numeroOrden,
+                        fecha: new Date().toISOString(),
+                        items: orden.items,
+                        total: Object.values(orden.items).reduce((sum, item) => sum + (item.precio * item.cantidad), 0)
+                    };
+                    
+                    ventasHoy.push(venta);
+                    localStorage.setItem('ventas_taqueria_hoy', JSON.stringify(ventasHoy));
+
+                    // Eliminar orden
+                    delete this.ordenes[this.mesaActual];
+                    this.mesaActual = null;
+
+                    this.actualizarOrden();
+                    this.actualizarMesasActivas();
+                    this.guardarDatos();
+                    this.mostrarNotificacion('✅ Mesa cerrada correctamente');
+                }
+            }
+
+            guardarDatos() {
+                try {
+                    localStorage.setItem('ordenes_taqueria', JSON.stringify(this.ordenes));
+                    localStorage.setItem('numero_orden_taqueria', this.numeroOrden.toString());
+                } catch (e) {
+                    console.error('Error guardando datos:', e);
+                    this.mostrarNotificacion('⚠️ Error guardando datos', 'error');
+                }
+            }
+
+            mostrarNotificacion(mensaje, tipo = 'success') {
+                const notificacion = document.getElementById('notificacion');
+                notificacion.textContent = mensaje;
+                
+                notificacion.className = 'notificacion';
+                if (tipo === 'error') {
+                    notificacion.classList.add('error');
+                }
+
+                notificacion.classList.add('show');
+                
+                setTimeout(() => {
+                    notificacion.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Funciones globales
+        function seleccionarMesa() {
+            app.seleccionarMesa();
+        }
+
+        // Inicializar aplicación cuando se carga la página
+        let app;
+        window.addEventListener('load', function() {
+            app = new TaqueriaApp();
+        });
+
+        // Atajos de teclado
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && document.getElementById('mesaInput') === document.activeElement) {
+                seleccionarMesa();
+            }
+        });
+    </script>
+</body>
+</html>
